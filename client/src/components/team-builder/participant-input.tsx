@@ -28,7 +28,7 @@ export function ParticipantInput({ onUpdate, disabled }: ParticipantInputProps) 
         onUpdate(list.length, list);
         toast({
           title: "Added",
-          description: type === 'Couple' ? "Couple added successfully" : `Solo ${gender} added`,
+          description: type === 'Couple' ? "Couple added successfully" : `솔로 ${gender} added`,
         });
       } catch (e) {
         toast({ variant: "destructive", title: "Error", description: "Failed to add participant" });
@@ -73,7 +73,7 @@ export function ParticipantInput({ onUpdate, disabled }: ParticipantInputProps) 
               disabled={disabled || isLoading}
             >
               <User className="w-6 h-6" />
-              Solo
+              솔로
             </Button>
             <Button
               variant={type === 'Couple' ? 'default' : 'outline'}
@@ -82,7 +82,7 @@ export function ParticipantInput({ onUpdate, disabled }: ParticipantInputProps) 
               disabled={disabled || isLoading}
             >
               <Users className="w-6 h-6" />
-              Couple
+              커플
             </Button>
           </div>
         </div>

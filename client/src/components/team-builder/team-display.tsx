@@ -34,7 +34,7 @@ export function TeamDisplay({ teams }: TeamDisplayProps) {
                     <User className={`w-4 h-4 ${p.gender === 'Male' ? 'text-blue-500' : 'text-pink-500'}`} />
                   )}
                   <span>
-                    #{p.id} <span className="text-muted-foreground ml-1">({p.type === 'Couple' ? 'Couple' : p.gender})</span>
+                    #{p.id} <span className="text-muted-foreground ml-1">({p.type === 'Couple' ? '커플' : p.gender})</span>
                   </span>
                 </div>
               ))}

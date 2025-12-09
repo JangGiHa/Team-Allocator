@@ -36,7 +36,7 @@ export function ParticipantList({ participants }: ParticipantListProps) {
                   </div>
                   <div className="flex flex-col">
                     <span className="font-medium text-sm">
-                      #{p.id} {p.type === 'Couple' ? 'Couple Pair' : `Solo ${p.gender}`}
+                      #{p.id} {p.type === 'Couple' ? '커플' : `솔로 ${p.gender}`}
                     </span>
                     {p.type === 'Couple' && (
                       <span className="text-xs text-muted-foreground">Partner: #{p.partnerId}</span>
@@ -44,7 +44,7 @@ export function ParticipantList({ participants }: ParticipantListProps) {
                   </div>
                 </div>
                 <Badge variant="outline" className="text-xs">
-                  {p.type}
+                  {p.type === 'Couple' ? '커플' : '솔로'}
                 </Badge>
               </div>
             ))}
