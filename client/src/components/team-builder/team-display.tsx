@@ -1,0 +1,47 @@
+import { Team } from "@/lib/types";
+import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
+import { User, Users } from "lucide-react";
+
+interface TeamDisplayProps {
+  teams: Team[];
+}
+
+export function TeamDisplay({ teams }: TeamDisplayProps) {
+  if (teams.length === 0) return null;
+
+  return (
+    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 animate-in fade-in slide-in-from-bottom-4 duration-500">
+      {teams.map((team) => (
+        <Card key={team.id} className="overflow-hidden border-t-4 border-t-indigo-500 shadow-md">
+          <CardHeader className="bg-indigo-50 dark:bg-indigo-950/20 pb-3">
+            <div className="flex justify-between items-center">
+              <CardTitle className="text-indigo-700 dark:text-indigo-300">Team {team.id}</CardTitle>
+              <Badge className="bg-indigo-600 hover:bg-indigo-700">{team.stats.total} Members</Badge>
+            </div>
+            <div className="flex gap-2 text-xs text-muted-foreground mt-1">
+              <span className="flex items-center gap-1"><User className="w-3 h-3 text-blue-500" /> {team.stats.male} M</span>
+              <span className="flex items-center gap-1"><User className="w-3 h-3 text-pink-500" /> {team.stats.female} F</span>
+            </div>
+          </CardHeader>
+          <CardContent className="pt-4">
+            <div className="space-y-2">
+              {team.members.map((p) => (
+                <div key={p.id} className="flex items-center gap-2 text-sm p-2 rounded hover:bg-gray-100 dark:hover:bg-gray-800">
+                  {p.type === 'Couple' ? (
+                    <Users className="w-4 h-4 text-purple-500" />
+                  ) : (
+                    <User className={`w-4 h-4 ${p.gender === 'Male' ? 'text-blue-500' : 'text-pink-500'}`} />
+                  )}
+                  <span>
+                    #{p.id} <span className="text-muted-foreground ml-1">({p.type === 'Couple' ? 'Couple' : p.gender})</span>
+                  </span>
+                </div>
+              ))}
+            </div>
+          </CardContent>
+        </Card>
+      ))}
+    </div>
+  );
+}
