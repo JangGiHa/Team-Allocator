@@ -32,19 +32,20 @@ export const MockApi = {
 
     if (data.type === 'Couple') {
       // Add two participants
+      const mainName = data.names?.[0] || 'Couple';
       const p1: Participant = { 
         id: nextId, 
         type: 'Couple', 
         gender: 'Male', 
         partnerId: nextId + 1,
-        name: data.names?.[0] || 'Partner 1'
+        name: `${mainName} (남)`
       };
       const p2: Participant = { 
         id: nextId + 1, 
         type: 'Couple', 
         gender: 'Female', 
         partnerId: nextId,
-        name: data.names?.[1] || 'Partner 2'
+        name: `${mainName} (여)`
       };
       state.participants.push(p1, p2);
     } else {

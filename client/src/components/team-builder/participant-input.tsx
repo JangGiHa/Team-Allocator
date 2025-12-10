@@ -18,7 +18,6 @@ export function ParticipantInput({ onUpdate, disabled }: ParticipantInputProps) 
   const [type, setType] = useState<'Solo' | 'Couple'>('Solo');
   const [gender, setGender] = useState<'Male' | 'Female'>('Male');
   const [name1, setName1] = useState("");
-  const [name2, setName2] = useState("");
   const [isLoading, setIsLoading] = useState(false);
   const { toast } = useToast();
 
@@ -26,7 +25,7 @@ export function ParticipantInput({ onUpdate, disabled }: ParticipantInputProps) 
     if (confirm("Confirm adding this participant?")) {
       setIsLoading(true);
       try {
-        const names = type === 'Solo' ? [name1] : [name1, name2];
+        const names = [name1];
         await MockApi.addParticipant({ 
           type, 
           gender: type === 'Solo' ? gender : undefined,
@@ -40,7 +39,6 @@ export function ParticipantInput({ onUpdate, disabled }: ParticipantInputProps) 
         });
         // Reset names
         setName1("");
-        setName2("");
       } catch (e) {
         toast({ variant: "destructive", title: "Error", description: "Failed to add participant" });
       } finally {
@@ -99,26 +97,14 @@ export function ParticipantInput({ onUpdate, disabled }: ParticipantInputProps) 
         </div>
 
         <div className="space-y-3 animate-in fade-in slide-in-from-top-1">
-            <Label>{type === 'Couple' ? '이름 (파트너 1)' : '이름'}</Label>
+            <Label>{type === 'Couple' ? '커플 대표 이름' : '이름'}</Label>
             <Input 
-                placeholder={type === 'Couple' ? "첫번째 파트너 이름" : "이름을 입력하세요"} 
+                placeholder={type === 'Couple' ? "대표 이름을 입력하세요" : "이름을 입력하세요"} 
                 value={name1}
                 onChange={(e: React.ChangeEvent<HTMLInputElement>) => setName1(e.target.value)}
                 disabled={disabled || isLoading}
             />
         </div>
-
-        {type === 'Couple' && (
-            <div className="space-y-3 animate-in fade-in slide-in-from-top-1">
-                <Label>이름 (파트너 2)</Label>
-                <Input 
-                    placeholder="두번째 파트너 이름" 
-                    value={name2}
-                    onChange={(e: React.ChangeEvent<HTMLInputElement>) => setName2(e.target.value)}
-                    disabled={disabled || isLoading}
-                />
-            </div>
-        )}
 
         {type === 'Solo' && (
           <div className="space-y-3 animate-in fade-in slide-in-from-top-2">
