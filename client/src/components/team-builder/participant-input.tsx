@@ -28,7 +28,7 @@ export function ParticipantInput({ onUpdate, disabled }: ParticipantInputProps) 
         onUpdate(list.length, list);
         toast({
           title: "Added",
-          description: type === 'Couple' ? "Couple added successfully" : `솔로 ${gender} added`,
+          description: type === 'Couple' ? "Couple added successfully" : `솔로 ${gender === 'Male' ? '여자' : '남자'} added`,
         });
       } catch (e) {
         toast({ variant: "destructive", title: "Error", description: "Failed to add participant" });
@@ -89,15 +89,15 @@ export function ParticipantInput({ onUpdate, disabled }: ParticipantInputProps) 
 
         {type === 'Solo' && (
           <div className="space-y-3 animate-in fade-in slide-in-from-top-2">
-            <Label>Gender</Label>
+            <Label>성별</Label>
             <RadioGroup value={gender} onValueChange={(v) => setGender(v as any)} className="flex gap-4">
               <div className="flex items-center space-x-2">
                 <RadioGroupItem value="Male" id="male" disabled={disabled || isLoading} />
-                <Label htmlFor="male">Male</Label>
+                <Label htmlFor="male">여자</Label>
               </div>
               <div className="flex items-center space-x-2">
                 <RadioGroupItem value="Female" id="female" disabled={disabled || isLoading} />
-                <Label htmlFor="female">Female</Label>
+                <Label htmlFor="female">남자</Label>
               </div>
             </RadioGroup>
           </div>

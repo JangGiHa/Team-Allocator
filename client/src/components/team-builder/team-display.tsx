@@ -20,8 +20,8 @@ export function TeamDisplay({ teams }: TeamDisplayProps) {
               <Badge className="bg-indigo-600 hover:bg-indigo-700">{team.stats.total} Members</Badge>
             </div>
             <div className="flex gap-2 text-xs text-muted-foreground mt-1">
-              <span className="flex items-center gap-1"><User className="w-3 h-3 text-blue-500" /> {team.stats.male} M</span>
-              <span className="flex items-center gap-1"><User className="w-3 h-3 text-pink-500" /> {team.stats.female} F</span>
+              <span className="flex items-center gap-1"><User className="w-3 h-3 text-blue-500" /> {team.stats.male} 여</span>
+              <span className="flex items-center gap-1"><User className="w-3 h-3 text-pink-500" /> {team.stats.female} 남</span>
             </div>
           </CardHeader>
           <CardContent className="pt-4">
@@ -34,7 +34,7 @@ export function TeamDisplay({ teams }: TeamDisplayProps) {
                     <User className={`w-4 h-4 ${p.gender === 'Male' ? 'text-blue-500' : 'text-pink-500'}`} />
                   )}
                   <span>
-                    #{p.id} <span className="text-muted-foreground ml-1">({p.type === 'Couple' ? '커플' : p.gender})</span>
+                    #{p.id} <span className="text-muted-foreground ml-1">({p.type === 'Couple' ? '커플' : (p.gender === 'Male' ? '여자' : '남자')})</span>
                   </span>
                 </div>
               ))}
