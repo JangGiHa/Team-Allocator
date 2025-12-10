@@ -6,7 +6,7 @@ import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card";
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
-import { MockApi } from "@/lib/mock-api";
+import { Api } from "@/lib/api";
 import { useToast } from "@/hooks/use-toast";
 import { Settings } from "lucide-react";
 import { Settings as SettingsType } from "@/lib/types";
@@ -36,7 +36,7 @@ export function SettingsForm({ onSettingsSaved }: SettingsFormProps) {
     if (confirm("Are you sure you want to save these settings? This will reset current teams.")) {
       setIsLoading(true);
       try {
-        await MockApi.saveSettings(values);
+        await Api.saveSettings(values);
         onSettingsSaved(values);
         toast({
           title: "Settings Saved",

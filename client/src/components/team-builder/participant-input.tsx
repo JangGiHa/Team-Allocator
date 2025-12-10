@@ -5,7 +5,7 @@ import { Input } from "@/components/ui/input";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Label } from "@/components/ui/label";
 import { UserPlus, Users, User, RotateCcw } from "lucide-react";
-import { MockApi } from "@/lib/mock-api";
+import { Api } from "@/lib/api";
 import { useToast } from "@/hooks/use-toast";
 import { Participant } from "@/lib/types";
 
@@ -26,12 +26,12 @@ export function ParticipantInput({ onUpdate, disabled }: ParticipantInputProps) 
       setIsLoading(true);
       try {
         const names = [name1];
-        await MockApi.addParticipant({ 
+        await Api.addParticipant({ 
           type, 
           gender: type === 'Solo' ? gender : undefined,
           names
         });
-        const list = await MockApi.getParticipants();
+        const list = await Api.getParticipants();
         onUpdate(list.length, list);
         toast({
           title: "Added",
@@ -51,8 +51,8 @@ export function ParticipantInput({ onUpdate, disabled }: ParticipantInputProps) 
     if (confirm("Undo last addition?")) {
       setIsLoading(true);
       try {
-        await MockApi.rollback();
-        const list = await MockApi.getParticipants();
+        await Api.rollback();
+        const list = await Api.getParticipants();
         onUpdate(list.length, list);
         toast({ title: "Undone", description: "Last entry removed" });
       } catch (e) {

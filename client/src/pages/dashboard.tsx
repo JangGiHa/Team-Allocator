@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { useLocation } from "wouter";
-import { MockApi } from "@/lib/mock-api";
+import { Api } from "@/lib/api";
 import { Settings, Participant, Team } from "@/lib/types";
 import { AdminLogin } from "@/components/team-builder/admin-login";
 import { SettingsForm } from "@/components/team-builder/settings-form";
@@ -25,8 +25,8 @@ export default function Dashboard() {
     if (token === "valid_token") {
       setIsAuthenticated(true);
       // Load initial data
-      MockApi.getSettings().then(setSettings);
-      MockApi.getParticipants().then(setParticipants);
+      Api.getSettings().then(setSettings);
+      Api.getParticipants().then(setParticipants);
     } else {
       setIsAuthenticated(false);
     }
@@ -50,7 +50,7 @@ export default function Dashboard() {
 
     setIsGenerating(true);
     try {
-      const result = await MockApi.generateTeams();
+      const result = await Api.generateTeams();
       setTeams(result);
       toast({ title: "Success", description: "Teams generated successfully!" });
       
