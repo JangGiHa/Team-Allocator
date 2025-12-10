@@ -13,7 +13,7 @@ export function ParticipantList({ participants }: ParticipantListProps) {
     <Card className="h-full shadow-sm flex flex-col">
       <CardHeader className="pb-3 border-b">
         <CardTitle className="text-lg flex justify-between items-center">
-          <span>Registered List</span>
+          <span>파티원 구성</span>
           <Badge variant="secondary" className="text-sm">
             {participants.length} Total
           </Badge>
@@ -36,7 +36,7 @@ export function ParticipantList({ participants }: ParticipantListProps) {
                   </div>
                   <div className="flex flex-col">
                     <span className="font-medium text-sm">
-                      #{p.id} {p.type === 'Couple' ? '커플' : `솔로 ${p.gender === 'Male' ? '여자' : '남자'}`}
+                      {p.name ? `${p.name} ` : ''}{p.type === 'Couple' ? '커플' : `솔로 ${p.gender === 'Male' ? '여자' : '남자'}`}
                     </span>
                     {p.type === 'Couple' && (
                       <span className="text-xs text-muted-foreground">Partner: #{p.partnerId}</span>

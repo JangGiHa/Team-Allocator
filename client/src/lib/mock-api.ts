@@ -25,18 +25,35 @@ export const MockApi = {
   },
 
   // B. POST /api/participant
-  addParticipant: async (data: { type: 'Solo' | 'Couple', gender?: 'Male' | 'Female' }): Promise<{ count: number, nextId: number }> => {
+  addParticipant: async (data: { type: 'Solo' | 'Couple', gender?: 'Male' | 'Female', names?: string[] }): Promise<{ count: number, nextId: number }> => {
     await delay(300); // Simulate network
 
     const nextId = state.participants.length > 0 ? Math.max(...state.participants.map(p => p.id)) + 1 : 1;
 
     if (data.type === 'Couple') {
       // Add two participants
-      const p1: Participant = { id: nextId, type: 'Couple', gender: 'Male', partnerId: nextId + 1 };
-      const p2: Participant = { id: nextId + 1, type: 'Couple', gender: 'Female', partnerId: nextId };
+      const p1: Participant = { 
+        id: nextId, 
+        type: 'Couple', 
+        gender: 'Male', 
+        partnerId: nextId + 1,
+        name: data.names?.[0] || 'Partner 1'
+      };
+      const p2: Participant = { 
+        id: nextId + 1, 
+        type: 'Couple', 
+        gender: 'Female', 
+        partnerId: nextId,
+        name: data.names?.[1] || 'Partner 2'
+      };
       state.participants.push(p1, p2);
     } else {
-      const p: Participant = { id: nextId, type: 'Solo', gender: data.gender };
+      const p: Participant = { 
+        id: nextId, 
+        type: 'Solo', 
+        gender: data.gender,
+        name: data.names?.[0] || '' 
+      };
       state.participants.push(p);
     }
 
