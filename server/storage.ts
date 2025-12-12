@@ -3,24 +3,18 @@ import {
   type Participant, 
   type Settings, 
   type Team,
-  type AddParticipantInput 
+  type AddParticipantInput,
+  type TeamColorId,
+  TEAM_COLORS
 } from "@shared/schema";
 
 export interface IStorage {
-  // Session management
   getSession(sessionId: string): Promise<SessionState>;
-  
-  // Settings
   saveSettings(sessionId: string, settings: Settings): Promise<void>;
-  
-  // Participants
-  addParticipant(sessionId: string, data: AddParticipantInput): Promise<{ count: number, nextId: number }>;
+  addParticipant(sessionId: string, data: AddParticipantInput): Promise<{ count: number, nextId: number, participants: Participant[] }>;
   getParticipants(sessionId: string): Promise<Participant[]>;
   rollbackParticipant(sessionId: string): Promise<number>;
-  
-  // Teams
-  saveTeams(sessionId: string, teams: Team[]): Promise<void>;
-  getTeams(sessionId: string): Promise<Team[]>;
+  getTeamsByColor(sessionId: string): Promise<Team[]>;
 }
 
 export class MemStorage implements IStorage {
@@ -41,6 +35,25 @@ export class MemStorage implements IStorage {
     return this.sessions.get(sessionId)!;
   }
 
+  private getRandomTeamColor(session: SessionState): TeamColorId {
+    const teamCounts: Record<TeamColorId, number> = {
+      red: 0, orange: 0, yellow: 0, green: 0, blue: 0, purple: 0
+    };
+    
+    for (const p of session.participants) {
+      if (p.teamColor) {
+        teamCounts[p.teamColor]++;
+      }
+    }
+    
+    const minCount = Math.min(...Object.values(teamCounts));
+    const teamsWithMinCount = (Object.keys(teamCounts) as TeamColorId[]).filter(
+      color => teamCounts[color] === minCount
+    );
+    
+    return teamsWithMinCount[Math.floor(Math.random() * teamsWithMinCount.length)];
+  }
+
   async getSession(sessionId: string): Promise<SessionState> {
     return this.initSession(sessionId);
   }
@@ -48,14 +61,16 @@ export class MemStorage implements IStorage {
   async saveSettings(sessionId: string, settings: Settings): Promise<void> {
     const session = this.initSession(sessionId);
     session.settings = settings;
-    session.teams = []; // Reset teams when settings change
+    session.teams = [];
   }
 
-  async addParticipant(sessionId: string, data: AddParticipantInput): Promise<{ count: number, nextId: number }> {
+  async addParticipant(sessionId: string, data: AddParticipantInput): Promise<{ count: number, nextId: number, participants: Participant[] }> {
     const session = this.initSession(sessionId);
     const nextId = session.participants.length > 0 
       ? Math.max(...session.participants.map(p => p.id)) + 1 
       : 1;
+
+    const assignedColor = this.getRandomTeamColor(session);
 
     if (data.type === 'Couple') {
       const mainName = data.names?.[0] || 'Couple';
@@ -64,14 +79,16 @@ export class MemStorage implements IStorage {
         type: 'Couple', 
         gender: 'Male', 
         partnerId: nextId + 1,
-        name: `${mainName} (남)`
+        name: `${mainName} (남)`,
+        teamColor: assignedColor
       };
       const p2: Participant = { 
         id: nextId + 1, 
         type: 'Couple', 
         gender: 'Female', 
         partnerId: nextId,
-        name: `${mainName} (여)`
+        name: `${mainName} (여)`,
+        teamColor: assignedColor
       };
       session.participants.push(p1, p2);
     } else {
@@ -79,7 +96,8 @@ export class MemStorage implements IStorage {
         id: nextId, 
         type: 'Solo', 
         gender: data.gender,
-        name: data.names?.[0] || '' 
+        name: data.names?.[0] || '',
+        teamColor: assignedColor
       };
       session.participants.push(p);
     }
@@ -88,7 +106,8 @@ export class MemStorage implements IStorage {
       count: session.participants.length,
       nextId: session.participants.length > 0 
         ? Math.max(...session.participants.map(p => p.id)) + 1 
-        : 1
+        : 1,
+      participants: [...session.participants]
     };
   }
 
@@ -116,14 +135,33 @@ export class MemStorage implements IStorage {
     return session.participants.length;
   }
 
-  async saveTeams(sessionId: string, teams: Team[]): Promise<void> {
+  async getTeamsByColor(sessionId: string): Promise<Team[]> {
     const session = this.initSession(sessionId);
-    session.teams = teams;
-  }
+    
+    const teams: Team[] = TEAM_COLORS.map(tc => ({
+      id: tc.id,
+      name: tc.name,
+      color: tc.color,
+      bgClass: tc.bgClass,
+      textClass: tc.textClass,
+      bgLightClass: tc.bgLightClass,
+      members: [],
+      stats: { male: 0, female: 0, total: 0 }
+    }));
 
-  async getTeams(sessionId: string): Promise<Team[]> {
-    const session = this.initSession(sessionId);
-    return [...session.teams];
+    for (const p of session.participants) {
+      if (p.teamColor) {
+        const team = teams.find(t => t.id === p.teamColor);
+        if (team) {
+          team.members.push(p);
+          team.stats.total++;
+          if (p.gender === 'Male') team.stats.male++;
+          else if (p.gender === 'Female') team.stats.female++;
+        }
+      }
+    }
+
+    return teams;
   }
 }
 

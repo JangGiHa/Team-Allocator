@@ -1,7 +1,5 @@
 import { Settings, Team, Participant } from './types';
 
-const delay = (ms: number) => new Promise(resolve => setTimeout(resolve, ms));
-
 export const Api = {
   saveSettings: async (settings: Settings): Promise<void> => {
     const response = await fetch('/api/settings', {
@@ -18,7 +16,7 @@ export const Api = {
     return response.json();
   },
 
-  addParticipant: async (data: { type: 'Solo' | 'Couple', gender?: 'Male' | 'Female', names?: string[] }): Promise<{ count: number, nextId: number }> => {
+  addParticipant: async (data: { type: 'Solo' | 'Couple', gender?: 'Male' | 'Female', names?: string[] }): Promise<{ count: number, nextId: number, participants: Participant[] }> => {
     const response = await fetch('/api/participant', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -41,9 +39,9 @@ export const Api = {
     return data.count;
   },
 
-  generateTeams: async (): Promise<Team[]> => {
-    const response = await fetch('/api/generate-teams');
-    if (!response.ok) throw new Error('Failed to generate teams');
+  getTeams: async (): Promise<Team[]> => {
+    const response = await fetch('/api/teams');
+    if (!response.ok) throw new Error('Failed to get teams');
     return response.json();
   },
 };

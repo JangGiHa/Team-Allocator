@@ -2,10 +2,8 @@ import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
 import { settingsSchema, addParticipantSchema } from "@shared/schema";
-import { generateTeams } from "./team-generator";
 import { z } from "zod";
 
-// Simple session management using a cookie
 function getSessionId(req: any): string {
   if (!req.headers.cookie) {
     return 'default-session';
@@ -19,7 +17,6 @@ export async function registerRoutes(
   app: Express
 ): Promise<Server> {
   
-  // A. POST /api/settings
   app.post('/api/settings', async (req, res) => {
     try {
       const sessionId = getSessionId(req);
@@ -35,7 +32,6 @@ export async function registerRoutes(
     }
   });
 
-  // GET /api/settings
   app.get('/api/settings', async (req, res) => {
     try {
       const sessionId = getSessionId(req);
@@ -46,7 +42,6 @@ export async function registerRoutes(
     }
   });
 
-  // B. POST /api/participant
   app.post('/api/participant', async (req, res) => {
     try {
       const sessionId = getSessionId(req);
@@ -62,7 +57,6 @@ export async function registerRoutes(
     }
   });
 
-  // GET /api/participants
   app.get('/api/participants', async (req, res) => {
     try {
       const sessionId = getSessionId(req);
@@ -73,7 +67,6 @@ export async function registerRoutes(
     }
   });
 
-  // C. POST /api/rollback
   app.post('/api/rollback', async (req, res) => {
     try {
       const sessionId = getSessionId(req);
@@ -84,21 +77,13 @@ export async function registerRoutes(
     }
   });
 
-  // D. GET /api/generate-teams
-  app.get('/api/generate-teams', async (req, res) => {
+  app.get('/api/teams', async (req, res) => {
     try {
       const sessionId = getSessionId(req);
-      const session = await storage.getSession(sessionId);
-      
-      if (!session.settings) {
-        return res.status(400).json({ error: 'Settings not configured' });
-      }
-
-      const teams = generateTeams(session.participants, session.settings.numberOfTeams);
-      await storage.saveTeams(sessionId, teams);
+      const teams = await storage.getTeamsByColor(sessionId);
       res.json(teams);
     } catch (error) {
-      res.status(500).json({ error: 'Failed to generate teams' });
+      res.status(500).json({ error: 'Failed to get teams' });
     }
   });
 

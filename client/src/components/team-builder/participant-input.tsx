@@ -7,7 +7,7 @@ import { Label } from "@/components/ui/label";
 import { UserPlus, Users, User, RotateCcw } from "lucide-react";
 import { Api } from "@/lib/api";
 import { useToast } from "@/hooks/use-toast";
-import { Participant } from "@/lib/types";
+import { Participant, TEAM_COLORS } from "@/lib/types";
 
 interface ParticipantInputProps {
   onUpdate: (count: number, participants: Participant[]) => void;
@@ -22,25 +22,27 @@ export function ParticipantInput({ onUpdate, disabled }: ParticipantInputProps) 
   const { toast } = useToast();
 
   const handleAdd = async () => {
-    if (confirm("Confirm adding this participant?")) {
+    if (confirm("추가하시겠습니까? 확인 후 랜덤 팀 배정됩니다.")) {
       setIsLoading(true);
       try {
         const names = [name1];
-        await Api.addParticipant({ 
+        const result = await Api.addParticipant({ 
           type, 
           gender: type === 'Solo' ? gender : undefined,
           names
         });
-        const list = await Api.getParticipants();
-        onUpdate(list.length, list);
+        
+        const lastAdded = result.participants[result.participants.length - 1];
+        const teamInfo = TEAM_COLORS.find(t => t.id === lastAdded?.teamColor);
+        
+        onUpdate(result.count, result.participants);
         toast({
-          title: "Added",
-          description: type === 'Couple' ? "Couple added successfully" : `솔로 ${gender === 'Male' ? '여자' : '남자'} added`,
+          title: "추가 완료!",
+          description: `${name1 || (type === 'Couple' ? '커플' : '솔로')} → ${teamInfo?.name || '팀'} 배정`,
         });
-        // Reset names
         setName1("");
       } catch (e) {
-        toast({ variant: "destructive", title: "Error", description: "Failed to add participant" });
+        toast({ variant: "destructive", title: "오류", description: "추가에 실패했습니다" });
       } finally {
         setIsLoading(false);
       }
@@ -48,15 +50,15 @@ export function ParticipantInput({ onUpdate, disabled }: ParticipantInputProps) 
   };
 
   const handleRollback = async () => {
-    if (confirm("Undo last addition?")) {
+    if (confirm("마지막 추가를 취소하시겠습니까?")) {
       setIsLoading(true);
       try {
         await Api.rollback();
         const list = await Api.getParticipants();
         onUpdate(list.length, list);
-        toast({ title: "Undone", description: "Last entry removed" });
+        toast({ title: "취소됨", description: "마지막 항목이 제거되었습니다" });
       } catch (e) {
-        toast({ variant: "destructive", title: "Error", description: "Failed to rollback" });
+        toast({ variant: "destructive", title: "오류", description: "취소에 실패했습니다" });
       } finally {
         setIsLoading(false);
       }
@@ -68,12 +70,12 @@ export function ParticipantInput({ onUpdate, disabled }: ParticipantInputProps) 
       <CardHeader className="pb-3">
         <CardTitle className="text-lg flex items-center gap-2">
           <UserPlus className="w-5 h-5 text-green-500" />
-          Add Participants
+          참가자 추가
         </CardTitle>
       </CardHeader>
       <CardContent className="space-y-6">
         <div className="space-y-3">
-          <Label>Entry Type</Label>
+          <Label>유형</Label>
           <div className="grid grid-cols-2 gap-4">
             <Button
               variant={type === 'Solo' ? 'default' : 'outline'}
@@ -128,14 +130,14 @@ export function ParticipantInput({ onUpdate, disabled }: ParticipantInputProps) 
             onClick={handleAdd}
             disabled={disabled || isLoading || !name1}
           >
-            {isLoading ? "Adding..." : "추가"}
+            {isLoading ? "추가 중..." : "추가 (랜덤 배정)"}
           </Button>
           <Button
             variant="outline"
             size="icon"
             onClick={handleRollback}
             disabled={disabled || isLoading}
-            title="Undo Last"
+            title="마지막 취소"
           >
             <RotateCcw className="w-4 h-4" />
           </Button>

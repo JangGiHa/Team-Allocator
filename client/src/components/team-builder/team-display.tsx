@@ -8,16 +8,18 @@ interface TeamDisplayProps {
 }
 
 export function TeamDisplay({ teams }: TeamDisplayProps) {
-  if (teams.length === 0) return null;
+  const teamsWithMembers = teams.filter(t => t.members.length > 0);
+  
+  if (teamsWithMembers.length === 0) return null;
 
   return (
     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 animate-in fade-in slide-in-from-bottom-4 duration-500">
-      {teams.map((team) => (
-        <Card key={team.id} className="overflow-hidden border-t-4 border-t-indigo-500 shadow-md">
-          <CardHeader className="bg-indigo-50 dark:bg-indigo-950/20 pb-3">
+      {teamsWithMembers.map((team) => (
+        <Card key={team.id} className="overflow-hidden shadow-md" style={{ borderTopWidth: '4px', borderTopColor: team.color }}>
+          <CardHeader className="pb-3" style={{ backgroundColor: `${team.color}15` }}>
             <div className="flex justify-between items-center">
-              <CardTitle className="text-indigo-700 dark:text-indigo-300">Team {team.id}</CardTitle>
-              <Badge className="bg-indigo-600 hover:bg-indigo-700">{team.stats.total} Members</Badge>
+              <CardTitle style={{ color: team.color }}>{team.name}</CardTitle>
+              <Badge style={{ backgroundColor: team.color }} className="text-white">{team.stats.total} 명</Badge>
             </div>
             <div className="flex gap-2 text-xs text-muted-foreground mt-1">
               <span className="flex items-center gap-1"><User className="w-3 h-3 text-blue-500" /> {team.stats.male} 여</span>

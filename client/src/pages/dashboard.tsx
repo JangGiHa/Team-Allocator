@@ -1,22 +1,20 @@
 import { useEffect, useState } from "react";
 import { useLocation } from "wouter";
 import { Api } from "@/lib/api";
-import { Settings, Participant, Team } from "@/lib/types";
+import { Participant, Team } from "@/lib/types";
 import { AdminLogin } from "@/components/team-builder/admin-login";
-import { SettingsForm } from "@/components/team-builder/settings-form";
 import { ParticipantInput } from "@/components/team-builder/participant-input";
 import { ParticipantList } from "@/components/team-builder/participant-list";
 import { TeamDisplay } from "@/components/team-builder/team-display";
 import { Button } from "@/components/ui/button";
-import { Sparkles, LogOut } from "lucide-react";
+import { Sparkles, LogOut, RefreshCw } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 
 export default function Dashboard() {
   const [isAuthenticated, setIsAuthenticated] = useState(false);
-  const [settings, setSettings] = useState<Settings | null>(null);
   const [participants, setParticipants] = useState<Participant[]>([]);
   const [teams, setTeams] = useState<Team[]>([]);
-  const [isGenerating, setIsGenerating] = useState(false);
+  const [isRefreshing, setIsRefreshing] = useState(false);
   const [_, setLocation] = useLocation();
   const { toast } = useToast();
 
@@ -24,13 +22,24 @@ export default function Dashboard() {
     const token = localStorage.getItem("auth_token");
     if (token === "valid_token") {
       setIsAuthenticated(true);
-      // Load initial data
-      Api.getSettings().then(setSettings);
-      Api.getParticipants().then(setParticipants);
+      loadData();
     } else {
       setIsAuthenticated(false);
     }
   }, []);
+
+  const loadData = async () => {
+    try {
+      const [participantList, teamList] = await Promise.all([
+        Api.getParticipants(),
+        Api.getTeams()
+      ]);
+      setParticipants(participantList);
+      setTeams(teamList);
+    } catch (e) {
+      console.error('Failed to load data', e);
+    }
+  };
 
   const handleLogout = () => {
     localStorage.removeItem("auth_token");
@@ -38,31 +47,22 @@ export default function Dashboard() {
     setLocation("/");
   };
 
-  const handleGenerate = async () => {
-    if (!settings) {
-      toast({ variant: "destructive", title: "Missing Settings", description: "Please configure teams first." });
-      return;
-    }
-    if (participants.length < settings.numberOfTeams) {
-        toast({ variant: "destructive", title: "Not Enough People", description: "Need at least 1 person per team." });
-        return;
-    }
-
-    setIsGenerating(true);
+  const handleRefreshTeams = async () => {
+    setIsRefreshing(true);
     try {
-      const result = await Api.generateTeams();
-      setTeams(result);
-      toast({ title: "Success", description: "Teams generated successfully!" });
-      
-      // Scroll to results
-      setTimeout(() => {
-        document.getElementById("results-section")?.scrollIntoView({ behavior: 'smooth' });
-      }, 100);
+      const teamList = await Api.getTeams();
+      setTeams(teamList);
     } catch (e) {
-      toast({ variant: "destructive", title: "Error", description: "Failed to generate teams." });
+      toast({ variant: "destructive", title: "오류", description: "팀 정보 새로고침 실패" });
     } finally {
-      setIsGenerating(false);
+      setIsRefreshing(false);
     }
+  };
+
+  const handleParticipantUpdate = async (count: number, list: Participant[]) => {
+    setParticipants(list);
+    const teamList = await Api.getTeams();
+    setTeams(teamList);
   };
 
   if (!isAuthenticated) {
@@ -71,7 +71,6 @@ export default function Dashboard() {
 
   return (
     <div className="min-h-screen bg-gray-50 dark:bg-gray-950 pb-20">
-      {/* Header */}
       <header className="bg-white dark:bg-gray-900 border-b sticky top-0 z-10">
         <div className="container mx-auto px-4 h-16 flex items-center justify-between">
           <div className="flex items-center gap-2">
@@ -84,56 +83,40 @@ export default function Dashboard() {
           </div>
           <Button variant="ghost" size="sm" onClick={handleLogout} className="text-muted-foreground">
             <LogOut className="w-4 h-4 mr-2" />
-            Logout
+            로그아웃
           </Button>
         </div>
       </header>
 
       <main className="container mx-auto px-4 py-8 space-y-8">
         
-        {/* Top Section: Settings & Input */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-          
-          {/* Left Column: Controls */}
           <div className="lg:col-span-4 space-y-6">
-            <SettingsForm onSettingsSaved={setSettings} />
             <ParticipantInput 
-              onUpdate={(count, list) => setParticipants(list)} 
-              disabled={!settings} 
+              onUpdate={handleParticipantUpdate} 
+              disabled={false} 
             />
           </div>
-
-          {/* Right Column: List */}
           <div className="lg:col-span-8">
             <ParticipantList participants={participants} />
           </div>
         </div>
 
-        {/* Action Bar */}
-        <div className="flex justify-center py-8">
-          <Button 
-            size="lg" 
-            className="px-12 h-14 text-lg bg-indigo-600 hover:bg-indigo-700 shadow-xl shadow-indigo-200 dark:shadow-none transition-all hover:scale-105"
-            onClick={handleGenerate}
-            disabled={!settings || participants.length === 0 || isGenerating}
-          >
-            {isGenerating ? (
-              <>Generating Teams...</>
-            ) : (
-              <>
-                <Sparkles className="w-5 h-5 mr-2" />
-                Generate Teams
-              </>
-            )}
-          </Button>
-        </div>
-
-        {/* Results Section */}
-        {teams.length > 0 && (
-          <div id="results-section" className="space-y-6">
+        {teams.some(t => t.members.length > 0) && (
+          <div className="space-y-6">
             <div className="flex items-center gap-4">
               <div className="h-px bg-border flex-1" />
-              <h2 className="text-2xl font-bold text-center">Generated Teams</h2>
+              <h2 className="text-2xl font-bold text-center flex items-center gap-2">
+                팀 배정 현황
+                <Button 
+                  variant="ghost" 
+                  size="icon" 
+                  onClick={handleRefreshTeams}
+                  disabled={isRefreshing}
+                >
+                  <RefreshCw className={`w-4 h-4 ${isRefreshing ? 'animate-spin' : ''}`} />
+                </Button>
+              </h2>
               <div className="h-px bg-border flex-1" />
             </div>
             <TeamDisplay teams={teams} />
